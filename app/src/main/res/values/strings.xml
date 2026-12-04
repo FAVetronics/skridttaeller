@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Skridttæller</string>
+    <string name="widget_label">Skridt i dag</string>
+    <string name="widget_description">Viser dagens skridt og km</string>
+    <string name="today">I dag</string>
+    <string name="history">Tidligere døgn</string>
+    <string name="stride_label">Skridtlængde (cm)</string>
+    <string name="save">Gem</string>
+    <string name="km_note">Km er et skøn: skridt × skridtlængde. Mål din egen skridtlængde for et bedre tal.</string>
+    <string name="no_history">Ingen historik endnu.</string>
+    <string name="permission_missing">Appen mangler tilladelse til fysisk aktivitet og kan ikke tælle skridt. Tryk her for at give tilladelse.</string>
+    <string name="no_sensor">Telefonen har ingen skridtsensor, så appen kan ikke tælle.</string>
+    <string name="notif_channel">Skridttælling</string>
+    <string name="notif_title">Tæller skridt</string>
+</resources>
