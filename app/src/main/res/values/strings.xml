@@ -6,8 +6,8 @@
     <string name="widget_small_label">Skridt (lille)</string>
     <string name="widget_small_description">Logo og dagens skridt</string>
     <string name="update_available">Ny version klar: hent og installer</string>
-    <string name="coffee_button">☕ Giv en kop kaffe</string>
-    <string name="coffee_note">Appen er gratis og uden reklamer. Kan du lide den, kan du give udvikleren en kop kaffe via PayPal. Du får ikke noget ekstra i appen for det.</string>
+    <string name="coffee_button">Giv en kop kaffe via PayPal</string>
+    <string name="coffee_note">Appen er gratis og uden reklamer. Kan du lide den, kan du give udvikleren en kop kaffe. Du får ikke noget ekstra i appen for det.</string>
     <string name="today">I dag</string>
     <string name="history">Tidligere døgn</string>
     <string name="stride_label">Skridtlængde (cm)</string>

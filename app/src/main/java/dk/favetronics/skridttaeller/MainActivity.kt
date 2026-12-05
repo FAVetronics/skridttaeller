@@ -24,6 +24,7 @@ class MainActivity : Activity() {
     private lateinit var warning: TextView
     private lateinit var strideInput: EditText
     private lateinit var updateButton: Button
+    private var tipManager: TipManager? = null
 
     private val dayFormat = DateTimeFormatter.ofPattern("EEE d. MMM yyyy", Locale.forLanguageTag("da-DK"))
 
@@ -42,6 +43,7 @@ class MainActivity : Activity() {
         strideInput.setText(StepRepository.strideCm(this).toString())
         findViewById<Button>(R.id.stride_save).setOnClickListener { saveStride() }
         updateButton = findViewById(R.id.update_button)
+        setupGoogleTips()
         setupCoffeeButton()
 
         val missing = Permissions.missingRuntimePermissions(this)
@@ -167,6 +169,33 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Knapper til kaffe via Google Play, øverst. Vises kun, hvis produkterne findes i Play Butik. */
+    private fun setupGoogleTips() {
+        val container = findViewById<LinearLayout>(R.id.tip_buttons)
+        val manager = TipManager(
+            this,
+            onProducts = products@{ products ->
+                if (isFinishing || isDestroyed) return@products
+                container.removeAllViews()
+                products.forEach { product ->
+                    val price = product.oneTimePurchaseOfferDetails?.formattedPrice ?: return@forEach
+                    container.addView(Button(this).apply {
+                        text = "☕ ${product.name}  ·  $price"
+                        setOnClickListener { tipManager?.buy(product) }
+                    })
+                }
+            },
+            onMessage = { Toast.makeText(this, it, Toast.LENGTH_LONG).show() },
+        )
+        tipManager = manager
+        manager.connect()
+    }
+
+    override fun onDestroy() {
+        tipManager?.disconnect()
+        super.onDestroy()
+    }
+
     private fun openAppSettings() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
@@ -175,6 +204,6 @@ class MainActivity : Activity() {
         private const val REQUEST_PERMISSIONS = 1
 
         /** PayPal.me-link til "Giv en kop kaffe". Tom = knappen vises ikke. */
-        private const val DONATION_URL = ""
+        private const val DONATION_URL = "https://www.paypal.me/FAVetronics"
     }
 }

@@ -41,4 +41,7 @@ android {
     }
 }
 
-// Ingen eksterne biblioteker: appen bruger kun Android-platformens egne klasser.
+dependencies {
+    // Google Play-betaling til "Giv en kop kaffe".
+    implementation("com.android.billingclient:billing:8.0.0")
+}
