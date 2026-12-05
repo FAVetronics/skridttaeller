@@ -42,6 +42,7 @@ class MainActivity : Activity() {
         strideInput.setText(StepRepository.strideCm(this).toString())
         findViewById<Button>(R.id.stride_save).setOnClickListener { saveStride() }
         updateButton = findViewById(R.id.update_button)
+        setupCoffeeButton()
 
         val missing = Permissions.missingRuntimePermissions(this)
         if (missing.isNotEmpty()) requestPermissions(missing, REQUEST_PERMISSIONS)
@@ -152,11 +153,28 @@ class MainActivity : Activity() {
         Toast.makeText(this, "Skridtlængde gemt: $cm cm", Toast.LENGTH_SHORT).show()
     }
 
+    /** "Giv en kop kaffe": åbner PayPal i browseren. Skjules, hvis der ikke er sat et link. */
+    private fun setupCoffeeButton() {
+        val button = findViewById<Button>(R.id.coffee_button)
+        val note = findViewById<TextView>(R.id.coffee_note)
+        if (DONATION_URL.isBlank()) {
+            button.visibility = View.GONE
+            note.visibility = View.GONE
+            return
+        }
+        button.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DONATION_URL)))
+        }
+    }
+
     private fun openAppSettings() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
     companion object {
         private const val REQUEST_PERMISSIONS = 1
+
+        /** PayPal.me-link til "Giv en kop kaffe". Tom = knappen vises ikke. */
+        private const val DONATION_URL = ""
     }
 }
