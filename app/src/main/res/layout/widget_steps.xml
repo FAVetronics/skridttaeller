@@ -9,9 +9,11 @@
     android:padding="12dp">
 
     <ImageView
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginEnd="10dp"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="14dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
         android:contentDescription="@null"
         android:src="@drawable/ic_steps" />
 
