@@ -23,6 +23,7 @@ class MainActivity : Activity() {
     private lateinit var historyList: LinearLayout
     private lateinit var warning: TextView
     private lateinit var strideInput: EditText
+    private lateinit var updateButton: Button
 
     private val dayFormat = DateTimeFormatter.ofPattern("EEE d. MMM yyyy", Locale.forLanguageTag("da-DK"))
 
@@ -40,6 +41,7 @@ class MainActivity : Activity() {
 
         strideInput.setText(StepRepository.strideCm(this).toString())
         findViewById<Button>(R.id.stride_save).setOnClickListener { saveStride() }
+        updateButton = findViewById(R.id.update_button)
 
         val missing = Permissions.missingRuntimePermissions(this)
         if (missing.isNotEmpty()) requestPermissions(missing, REQUEST_PERMISSIONS)
@@ -50,6 +52,22 @@ class MainActivity : Activity() {
         StepRepository.prefs(this).registerOnSharedPreferenceChangeListener(prefsListener)
         StepCounterService.start(this)
         render()
+        checkForUpdate()
+    }
+
+    /** Viser en download-knap, hvis der findes en nyere version på GitHub. */
+    private fun checkForUpdate() {
+        UpdateChecker.check(this) { update ->
+            if (isFinishing || isDestroyed) return@check
+            if (update == null) {
+                updateButton.visibility = View.GONE
+            } else {
+                updateButton.visibility = View.VISIBLE
+                updateButton.setOnClickListener {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.downloadUrl)))
+                }
+            }
+        }
     }
 
     override fun onPause() {

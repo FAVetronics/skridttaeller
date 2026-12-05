@@ -34,4 +34,6 @@ jobs:
           gh release delete seneste --yes --cleanup-tag || true
           gh release create seneste skridttaeller.apk \
             --title "Seneste version" \
-            --notes "Bygget fra ${GITHUB_SHA::7}. Hent skridttaeller.apk på telefonen og installer den."
+            --notes "Version 0.${GITHUB_RUN_NUMBER}, bygget fra ${GITHUB_SHA::7}. Hent skridttaeller.apk på telefonen og installer den.
+
+          versionCode: ${GITHUB_RUN_NUMBER}"

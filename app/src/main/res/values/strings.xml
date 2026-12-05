@@ -3,6 +3,9 @@
     <string name="app_name">Skridttæller</string>
     <string name="widget_label">Skridt i dag</string>
     <string name="widget_description">Viser dagens skridt og km</string>
+    <string name="widget_small_label">Skridt (lille)</string>
+    <string name="widget_small_description">Logo og dagens skridt</string>
+    <string name="update_available">Ny version klar: hent og installer</string>
     <string name="today">I dag</string>
     <string name="history">Tidligere døgn</string>
     <string name="stride_label">Skridtlængde (cm)</string>

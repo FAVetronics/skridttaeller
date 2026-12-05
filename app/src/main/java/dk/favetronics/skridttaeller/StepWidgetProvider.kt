@@ -18,7 +18,18 @@ class StepWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        /** Opdaterer både den store og den lille widget. */
         fun updateAll(context: Context) {
+            updateLarge(context)
+            StepWidgetSmallProvider.updateAll(context)
+        }
+
+        fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        private fun updateLarge(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, StepWidgetProvider::class.java))
             if (ids.isEmpty()) return
@@ -28,14 +39,10 @@ class StepWidgetProvider : AppWidgetProvider() {
 
         private fun buildViews(context: Context): RemoteViews {
             val steps = StepRepository.todaySteps(context)
-            val openApp = PendingIntent.getActivity(
-                context, 0, Intent(context, MainActivity::class.java),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
             return RemoteViews(context.packageName, R.layout.widget_steps).apply {
                 setTextViewText(R.id.widget_steps, StepRepository.formatSteps(steps))
                 setTextViewText(R.id.widget_km, StepRepository.formatKm(StepRepository.km(context, steps)))
-                setOnClickPendingIntent(R.id.widget_root, openApp)
+                setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
             }
         }
     }
