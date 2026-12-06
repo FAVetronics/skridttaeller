@@ -6,15 +6,11 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
 import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class MainActivity : Activity() {
 
@@ -22,7 +18,6 @@ class MainActivity : Activity() {
     private lateinit var todayKm: TextView
     private lateinit var historyChart: StepBarChart
     private lateinit var warning: TextView
-    private lateinit var strideInput: EditText
     private lateinit var updateButton: Button
     private var tipManager: TipManager? = null
 
@@ -37,15 +32,12 @@ class MainActivity : Activity() {
         todayKm = findViewById(R.id.today_km)
         historyChart = findViewById(R.id.history_chart)
         warning = findViewById(R.id.warning)
-        strideInput = findViewById(R.id.stride_input)
-
-        strideInput.setText(StepRepository.strideCm(this).toString())
-        findViewById<Button>(R.id.stride_save).setOnClickListener { saveStride() }
+        findViewById<View>(R.id.settings_button).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         updateButton = findViewById(R.id.update_button)
         setupGoogleTips()
         setupCoffeeButton()
-        findViewById<Button>(R.id.backup_export).setOnClickListener { startExport() }
-        findViewById<Button>(R.id.backup_import).setOnClickListener { startImport() }
 
         val missing = Permissions.missingRuntimePermissions(this)
         if (missing.isNotEmpty()) requestPermissions(missing, REQUEST_PERMISSIONS)
@@ -123,24 +115,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun saveStride() {
-        val cm = strideInput.text.toString().toIntOrNull()
-        if (cm == null || cm !in 30..150) {
-            Toast.makeText(this, getString(R.string.stride_invalid), Toast.LENGTH_SHORT).show()
-            return
-        }
-        StepRepository.setStrideCm(this, cm)
-        StepWidgetProvider.updateAll(this)
-        Toast.makeText(this, getString(R.string.stride_saved, cm), Toast.LENGTH_SHORT).show()
-    }
-
     /** "Giv en kop kaffe": åbner PayPal i browseren. Skjules, hvis der ikke er sat et link. */
     private fun setupCoffeeButton() {
         val button = findViewById<Button>(R.id.coffee_button)
-        val note = findViewById<TextView>(R.id.coffee_note)
         if (DONATION_URL.isBlank()) {
             button.visibility = View.GONE
-            note.visibility = View.GONE
             return
         }
         button.setOnClickListener {
@@ -175,54 +154,12 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun startExport() {
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "application/json"
-            putExtra(Intent.EXTRA_TITLE, "skridttaeller-${java.time.LocalDate.now()}.json")
-        }
-        startActivityForResult(intent, REQUEST_EXPORT)
-    }
-
-    private fun startImport() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-        }
-        startActivityForResult(intent, REQUEST_IMPORT)
-    }
-
-    @Deprecated("Activity-API; fint til en simpel app uden AndroidX")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null) return
-        val text = try {
-            when (requestCode) {
-                REQUEST_EXPORT -> getString(R.string.backup_saved, BackupManager.export(this, uri))
-                REQUEST_IMPORT -> {
-                    val count = BackupManager.import(this, uri)
-                    strideInput.setText(StepRepository.strideCm(this).toString())
-                    StepWidgetProvider.updateAll(this)
-                    render()
-                    getString(R.string.backup_loaded, count)
-                }
-                else -> return
-            }
-        } catch (e: Exception) {
-            if (e is BackupManager.WrongFileException) getString(R.string.backup_wrong_file) else getString(R.string.backup_error)
-        }
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
-    }
-
     private fun openAppSettings() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
     companion object {
         private const val REQUEST_PERMISSIONS = 1
-        private const val REQUEST_EXPORT = 2
-        private const val REQUEST_IMPORT = 3
 
         /** PayPal.me-link til "Giv en kop kaffe". Tom = knappen vises ikke. */
         private const val DONATION_URL = "https://www.paypal.me/FAVetronics"

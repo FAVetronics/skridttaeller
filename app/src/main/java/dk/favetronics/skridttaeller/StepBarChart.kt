@@ -47,10 +47,8 @@ class StepBarChart @JvmOverloads constructor(
     private val tipText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 13 * scaled }
     private val tipBold = Paint(tipText).apply { isFakeBoldText = true }
 
-    /** Dato kun med tal og uden årstal, fx 4.12 (dansk) eller 12/4 (amerikansk). */
-    private val shortDate = DateTimeFormatter.ofPattern(
-        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "dM")
-    )
+    /** Dato kun med tal og uden årstal: dag/måned, fx 4/12. */
+    private val shortDate = DateTimeFormatter.ofPattern("d/M")
 
     private val hideTooltip = Runnable { clearSelection() }
 
@@ -119,8 +117,8 @@ class StepBarChart @JvmOverloads constructor(
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 parent?.requestDisallowInterceptTouchEvent(false)
-                // Aflæsningen forsvinder af sig selv efter 3 sekunder.
-                if (selected != null) postDelayed(hideTooltip, 3_000)
+                // Aflæsningen forsvinder af sig selv efter 10 sekunder.
+                if (selected != null) postDelayed(hideTooltip, 10_000)
             }
         }
         return true
@@ -145,7 +143,9 @@ class StepBarChart @JvmOverloads constructor(
 
         // Søjler fra højre (i dag) mod venstre
         val gap = if (slot > 6 * density) slot * 0.2f else 0f
-        val labelEvery = ceil((28 * density) / slot).toInt().coerceAtLeast(1)
+        // Alle datoer skrives fuldt (d/M); vis så mange, der er plads til.
+        val labelWidth = labelPaint.measureText("30/12") + 6 * density
+        val labelEvery = ceil(labelWidth / slot).toInt().coerceAtLeast(1)
         for (i in days.indices.reversed()) {
             val pos = days.lastIndex - i
             val right = plotRight() - pos * slot
@@ -162,7 +162,7 @@ class StepBarChart @JvmOverloads constructor(
             if (i == selected) selectedTop = bottom - h
 
             if (pos % labelEvery == 0) {
-                val label = if (day.dayOfMonth == 1 || labelEvery > 20) day.format(shortDate) else day.dayOfMonth.toString()
+                val label = day.format(shortDate)
                 val tw = labelPaint.measureText(label)
                 val cx = (left + right) / 2
                 if (cx - tw / 2 >= leftAxis) canvas.drawText(label, cx - tw / 2, height - 6 * density, labelPaint)
@@ -177,18 +177,21 @@ class StepBarChart @JvmOverloads constructor(
     private fun drawTooltip(canvas: Canvas, i: Int, slot: Float, barTop: Float) {
         val (day, steps) = days[i]
         val line1 = day.format(shortDate)
-        val line2 = context.getString(R.string.steps_count, StepRepository.formatSteps(steps)) +
-            "   " + StepRepository.formatKm(steps * strideCm / 100_000.0)
+        val line2 = context.getString(R.string.steps_count, StepRepository.formatSteps(steps))
+        val line3 = StepRepository.formatKm(steps * strideCm / 100_000.0)
         val pad = 8 * density
-        val w = max(tipText.measureText(line1), tipBold.measureText(line2)) + 2 * pad
-        val h = tipText.textSize + tipBold.textSize + 3 * pad
+        val lineH = tipText.textSize * 1.3f
+        val w = maxOf(tipText.measureText(line1), tipBold.measureText(line2), tipText.measureText(line3)) + 2 * pad
+        val h = 3 * lineH + 2 * pad - (lineH - tipText.textSize)
         val cx = plotRight() - (days.lastIndex - i) * slot - slot / 2
         val left = (cx - w / 2).coerceIn(leftAxis, plotRight() - w)
         val rect = RectF(left, topPad, left + w, topPad + h)
         if (barTop > rect.bottom) canvas.drawLine(cx, rect.bottom, cx, barTop, gridPaint)
         canvas.drawRoundRect(rect, 6 * density, 6 * density, tipBg)
-        canvas.drawText(line1, left + pad, rect.top + pad + tipText.textSize * 0.9f, tipText)
-        canvas.drawText(line2, left + pad, rect.bottom - pad - tipBold.textSize * 0.15f, tipBold)
+        val base = rect.top + pad + tipText.textSize * 0.85f
+        canvas.drawText(line1, left + pad, base, tipText)
+        canvas.drawText(line2, left + pad, base + lineH, tipBold)
+        canvas.drawText(line3, left + pad, base + 2 * lineH, tipText)
     }
 
     private fun niceMax(v: Int): Int {

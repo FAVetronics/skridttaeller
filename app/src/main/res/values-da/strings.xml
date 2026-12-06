@@ -33,4 +33,5 @@
     <string name="purchase_pending">Betalingen afventer. Tak for kaffen, når den går igennem!</string>
     <string name="purchase_thanks">Tak for kaffen! ☕</string>
     <string name="chart_hint">Knib med to fingre for at se flere eller færre døgn. Rør ved en søjle for præcise tal.</string>
+    <string name="settings">Indstillinger</string>
 </resources>

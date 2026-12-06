@@ -109,7 +109,7 @@ object StepRepository {
 
     fun formatSteps(steps: Int): String = String.format(Locale.getDefault(), "%,d", steps)
 
-    fun formatKm(km: Double): String = String.format(Locale.getDefault(), "≈ %.2f km", km)
+    fun formatKm(km: Double): String = String.format(Locale.getDefault(), "%.2f km", km)
 
     private fun bootCount(context: Context): Int =
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
