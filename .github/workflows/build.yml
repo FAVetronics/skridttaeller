@@ -30,10 +30,12 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk skridttaeller.apk
 
       - name: Byg AAB til Play Butik
-        if: env.UPLOAD_KEYSTORE_PASSWORD != ''
         run: |
           ./gradlew bundleRelease --no-daemon
-          cp app/build/outputs/bundle/release/app-release.aab skridttaeller-play.aab
+          # Kun en signeret AAB kan bruges i Play Console.
+          if [ -n "$UPLOAD_KEYSTORE_PASSWORD" ]; then
+            cp app/build/outputs/bundle/release/app-release.aab skridttaeller-play.aab
+          fi
 
       - name: Udgiv som "seneste" release
         if: github.ref == 'refs/heads/main'
