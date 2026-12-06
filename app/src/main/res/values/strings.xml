@@ -33,4 +33,5 @@
     <string name="purchase_failed">The purchase could not be completed. Please try again later.</string>
     <string name="purchase_pending">Payment pending. Thanks for the coffee once it goes through!</string>
     <string name="purchase_thanks">Thanks for the coffee! ☕</string>
+    <string name="chart_hint">Pinch with two fingers to show more or fewer days. Touch a bar for exact numbers.</string>
 </resources>

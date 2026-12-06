@@ -20,15 +20,12 @@ class MainActivity : Activity() {
 
     private lateinit var todaySteps: TextView
     private lateinit var todayKm: TextView
-    private lateinit var historyList: LinearLayout
+    private lateinit var historyChart: StepBarChart
     private lateinit var warning: TextView
     private lateinit var strideInput: EditText
     private lateinit var updateButton: Button
     private var tipManager: TipManager? = null
 
-    private val dayFormat = DateTimeFormatter.ofPattern(
-        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMMyyyy")
-    )
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> render() }
 
@@ -38,7 +35,7 @@ class MainActivity : Activity() {
 
         todaySteps = findViewById(R.id.today_steps)
         todayKm = findViewById(R.id.today_km)
-        historyList = findViewById(R.id.history_list)
+        historyChart = findViewById(R.id.history_chart)
         warning = findViewById(R.id.warning)
         strideInput = findViewById(R.id.stride_input)
 
@@ -96,21 +93,7 @@ class MainActivity : Activity() {
         todaySteps.text = StepRepository.formatSteps(steps)
         todayKm.text = StepRepository.formatKm(StepRepository.km(this, steps))
 
-        historyList.removeAllViews()
-        val history = StepRepository.history(this)
-        if (history.isEmpty()) {
-            historyList.addView(TextView(this).apply {
-                text = getString(R.string.no_history)
-                setTextColor(getColor(R.color.text_secondary))
-            })
-        }
-        history.forEach { (day, daySteps) ->
-            historyList.addView(historyRow(
-                day.format(dayFormat).replaceFirstChar { it.titlecase(Locale.getDefault()) },
-                getString(R.string.steps_count, StepRepository.formatSteps(daySteps)),
-                StepRepository.formatKm(StepRepository.km(this, daySteps))
-            ))
-        }
+        historyChart.setData(StepRepository.allDays(this), StepRepository.strideCm(this))
     }
 
     private fun renderWarning() {
@@ -126,26 +109,6 @@ class MainActivity : Activity() {
                 warning.visibility = View.VISIBLE
             }
             else -> warning.visibility = View.GONE
-        }
-    }
-
-    private fun historyRow(date: String, steps: String, km: String): View {
-        val pad = (8 * resources.displayMetrics.density).toInt()
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, pad, 0, pad)
-            addView(TextView(context).apply {
-                text = date
-                setTextColor(getColor(R.color.text_primary))
-                textSize = 15f
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            })
-            addView(TextView(context).apply {
-                text = "$steps\n$km"
-                gravity = Gravity.END
-                setTextColor(getColor(R.color.text_secondary))
-                textSize = 14f
-            })
         }
     }
 
