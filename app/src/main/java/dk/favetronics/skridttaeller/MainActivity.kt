@@ -53,7 +53,16 @@ class MainActivity : Activity() {
 
     /** Viser en download-knap, hvis der findes en nyere version på GitHub. */
     private fun checkForUpdate() {
-        if (!BuildConfig.SELF_UPDATE) return
+        if (!BuildConfig.SELF_UPDATE) {
+            // Play Butik-versionen: Google Play fortæller, om der er en ny version.
+            PlayUpdateChecker.check(this) { available ->
+                if (isFinishing || isDestroyed) return@check
+                updateButton.visibility = if (available) View.VISIBLE else View.GONE
+                updateButton.text = getString(R.string.update_play)
+                updateButton.setOnClickListener { PlayUpdateChecker.openStore(this) }
+            }
+            return
+        }
         UpdateChecker.check(this) { update ->
             if (isFinishing || isDestroyed) return@check
             if (update == null) {

@@ -48,6 +48,13 @@
                 android:text="@string/save" />
         </LinearLayout>
 
+        <Button
+            android:id="@+id/calib_open"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/calib_open" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

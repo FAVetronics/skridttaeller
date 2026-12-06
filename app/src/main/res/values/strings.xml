@@ -35,4 +35,19 @@
     <string name="purchase_thanks">Thanks for the coffee! ☕</string>
     <string name="chart_hint">Pinch with two fingers to show more or fewer days. Touch a bar for exact numbers.</string>
     <string name="settings">Settings</string>
+    <string name="calib_open">Calibrate with GPS</string>
+    <string name="calib_title">Calibrate stride length</string>
+    <string name="calib_distance_label">Distance to walk (m)</string>
+    <string name="calib_intro">Go outside where the GPS has a clear view of the sky. Enter a distance, tap Start and walk normally. It stops by itself when the GPS has measured the distance.</string>
+    <string name="calib_start">Start</string>
+    <string name="calib_stop">Stop</string>
+    <string name="calib_save">Use %1$d cm</string>
+    <string name="calib_running">Steps: %1$d</string>
+    <string name="calib_gps">GPS: %1$d of %2$d m (±%3$d m)</string>
+    <string name="calib_waiting_gps">Waiting for GPS…</string>
+    <string name="calib_no_gps">No GPS: the distance you entered is used. Tap Stop when you have walked it.</string>
+    <string name="calib_result">%1$d steps over %2$d m gives a stride length of %3$d cm.</string>
+    <string name="calib_too_few">Too few steps were measured. Try a longer distance.</string>
+    <string name="calib_distance_invalid">Enter a distance between 20 and 5000 m</string>
+    <string name="update_play">New version available in Google Play</string>
 </resources>

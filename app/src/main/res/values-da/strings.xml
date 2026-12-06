@@ -34,4 +34,19 @@
     <string name="purchase_thanks">Tak for kaffen! ☕</string>
     <string name="chart_hint">Knib med to fingre for at se flere eller færre døgn. Rør ved en søjle for præcise tal.</string>
     <string name="settings">Indstillinger</string>
+    <string name="calib_open">Kalibrér med GPS</string>
+    <string name="calib_title">Kalibrér skridtlængde</string>
+    <string name="calib_distance_label">Distance du vil gå (m)</string>
+    <string name="calib_intro">Gå udenfor, hvor GPS har frit udsyn til himlen. Indtast en distance, tryk Start og gå helt normalt. Den stopper selv, når GPS har målt distancen.</string>
+    <string name="calib_start">Start</string>
+    <string name="calib_stop">Stop</string>
+    <string name="calib_save">Brug %1$d cm</string>
+    <string name="calib_running">Skridt: %1$d</string>
+    <string name="calib_gps">GPS: %1$d af %2$d m (±%3$d m)</string>
+    <string name="calib_waiting_gps">Venter på GPS…</string>
+    <string name="calib_no_gps">Ingen GPS: den indtastede distance bruges. Tryk Stop, når du har gået den.</string>
+    <string name="calib_result">%1$d skridt på %2$d m giver en skridtlængde på %3$d cm.</string>
+    <string name="calib_too_few">Der blev målt for få skridt. Prøv en længere distance.</string>
+    <string name="calib_distance_invalid">Skriv en distance mellem 20 og 5000 m</string>
+    <string name="update_play">Ny version klar i Google Play</string>
 </resources>

@@ -67,6 +67,8 @@ https://github.com/FAVetronics/skridttaeller/blob/main/PRIVACY.md
 
 **Aktivitetsgenkendelse (ACTIVITY_RECOGNITION):** Bruges kun til at læse skridtsensoren.
 
+**Placering:** Appen bruger præcis placering (GPS), men kun i forgrunden under kalibrering af skridtlængde. Under Datasikkerhed: Placering "tilgås" men "indsamles ikke", da det kun behandles på enheden og aldrig forlader den. Svar stadig **Nej** til indsamling.
+
 **Engangsprodukter (Monetize › Products › In-app products), alle "consumable":**
 | Produkt-id | Navn | Forslag til pris |
 |---|---|---|

@@ -66,4 +66,6 @@ android {
 dependencies {
     // Google Play-betaling til "Giv en kop kaffe".
     implementation("com.android.billingclient:billing:8.0.0")
+    // Besked om nye versioner i Play Butik-versionen.
+    implementation("com.google.android.play:app-update:2.1.0")
 }

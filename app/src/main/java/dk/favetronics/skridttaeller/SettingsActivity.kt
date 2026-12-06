@@ -20,8 +20,17 @@ class SettingsActivity : Activity() {
         strideInput = findViewById(R.id.stride_input)
         strideInput.setText(StepRepository.strideCm(this).toString())
         findViewById<Button>(R.id.stride_save).setOnClickListener { saveStride() }
+        findViewById<Button>(R.id.calib_open).setOnClickListener {
+            startActivity(Intent(this, CalibrationActivity::class.java))
+        }
         findViewById<Button>(R.id.backup_export).setOnClickListener { startExport() }
         findViewById<Button>(R.id.backup_import).setOnClickListener { startImport() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Vis ny værdi efter kalibrering.
+        strideInput.setText(StepRepository.strideCm(this).toString())
     }
 
     private fun saveStride() {
