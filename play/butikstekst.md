@@ -1,7 +1,7 @@
 # Tekst til Play Butik (dansk)
 
 **Appnavn (maks. 30 tegn):**
-Skridttæller – skridt og km
+Skridttæller – No Nonsense
 
 **Kort beskrivelse (maks. 80 tegn):**
 Enkel skridttæller med widget. Tæller i baggrunden. Ingen reklamer, ingen konto.
@@ -25,7 +25,7 @@ Bemærk: Kræver en telefon med skridtsensor (det har de fleste nyere Android-te
 # Store listing (English) – tilføj under Store listing › Manage translations › English (en-US)
 
 **App name (max 30):**
-Step Counter – steps and km
+Step Counter – No Nonsense
 
 **Short description (max 80):**
 Simple step counter with widgets. Counts in the background. No ads, no account.
