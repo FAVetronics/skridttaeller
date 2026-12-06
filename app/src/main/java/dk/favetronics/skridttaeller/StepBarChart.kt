@@ -77,7 +77,7 @@ class StepBarChart @JvmOverloads constructor(
         val count = ChronoUnit.DAYS.between(start, today).toInt() + 1
         days = (0 until count).map { i -> start.plusDays(i.toLong()).let { it to (history[it] ?: 0) } }
         this.strideCm = strideCm
-        visibleDays = visibleDays.coerceIn(MIN_DAYS, maxDays())
+        if (!fixedDays) visibleDays = visibleDays.coerceIn(MIN_DAYS, maxDays())
         selected = selected?.takeIf { it < days.size }
         invalidate()
     }
@@ -86,7 +86,33 @@ class StepBarChart @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        setMeasuredDimension(w, (220 * density).roundToInt())
+        val h = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            MeasureSpec.getSize(heightMeasureSpec)
+        } else {
+            (220 * density).roundToInt()
+        }
+        setMeasuredDimension(w, h)
+    }
+
+    /** Fast antal døgn (bruges af widgetten). */
+    fun setFixedDays(count: Int) {
+        visibleDays = count.toFloat()
+        fixedDays = true
+        invalidate()
+    }
+
+    private var fixedDays = false
+
+    /** Tegner diagrammet som et billede, fx til en widget. */
+    fun renderBitmap(widthPx: Int, heightPx: Int): android.graphics.Bitmap {
+        measure(
+            MeasureSpec.makeMeasureSpec(widthPx, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(heightPx, MeasureSpec.EXACTLY)
+        )
+        layout(0, 0, widthPx, heightPx)
+        val bitmap = android.graphics.Bitmap.createBitmap(widthPx, heightPx, android.graphics.Bitmap.Config.ARGB_8888)
+        draw(Canvas(bitmap))
+        return bitmap
     }
 
     // Geometri
