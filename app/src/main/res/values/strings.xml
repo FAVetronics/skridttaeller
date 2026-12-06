@@ -50,4 +50,6 @@
     <string name="calib_too_few">Too few steps were measured. Try a longer distance.</string>
     <string name="calib_distance_invalid">Enter a distance between 20 and 5000 m</string>
     <string name="update_play">New version available in Google Play</string>
+    <string name="widget_chart_label">Steps, 7 days</string>
+    <string name="widget_chart_description">Today\'s steps and the last 7 days</string>
 </resources>

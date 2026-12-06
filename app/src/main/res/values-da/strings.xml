@@ -49,4 +49,6 @@
     <string name="calib_too_few">Der blev målt for få skridt. Prøv en længere distance.</string>
     <string name="calib_distance_invalid">Skriv en distance mellem 20 og 5000 m</string>
     <string name="update_play">Ny version klar i Google Play</string>
+    <string name="widget_chart_label">Skridt, 7 døgn</string>
+    <string name="widget_chart_description">Dagens skridt og de sidste 7 døgn</string>
 </resources>

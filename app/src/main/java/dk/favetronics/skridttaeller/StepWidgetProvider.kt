@@ -22,6 +22,7 @@ class StepWidgetProvider : AppWidgetProvider() {
         fun updateAll(context: Context) {
             updateLarge(context)
             StepWidgetSmallProvider.updateAll(context)
+            StepWidgetChartProvider.updateAll(context)
         }
 
         fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
