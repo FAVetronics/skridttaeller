@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,13 +29,21 @@ jobs:
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk skridttaeller.apk
 
+      - name: Byg AAB til Play Butik
+        if: env.UPLOAD_KEYSTORE_PASSWORD != ''
+        run: |
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab skridttaeller-play.aab
+
       - name: Udgiv som "seneste" release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete seneste --yes --cleanup-tag || true
-          gh release create seneste skridttaeller.apk \
+          files="skridttaeller.apk"
+          if [ -f skridttaeller-play.aab ]; then files="$files skridttaeller-play.aab"; fi
+          gh release create seneste $files \
             --title "Seneste version" \
             --notes "Version 0.${GITHUB_RUN_NUMBER}, bygget fra ${GITHUB_SHA::7}. Hent skridttaeller.apk på telefonen og installer den.
 

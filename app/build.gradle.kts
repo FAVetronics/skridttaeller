@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "dk.favetronics.skridttaeller"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dk.favetronics.skridttaeller"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // GitHub Actions sætter byggenummeret, så hver ny bygning får et højere versionsnummer.
         val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = buildNumber
@@ -25,12 +25,34 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Upload-nøgle til Play Butik. Filen er krypteret med en adgangskode,
+        // der kun ligger som GitHub-hemmeligheden UPLOAD_KEYSTORE_PASSWORD.
+        val uploadPassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+        if (!uploadPassword.isNullOrBlank()) {
+            create("upload") {
+                storeFile = file("upload.keystore")
+                storeType = "PKCS12"
+                storePassword = uploadPassword
+                keyAlias = "upload"
+                keyPassword = uploadPassword
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            // GitHub-versionen tjekker selv for opdateringer.
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+        }
         release {
             isMinifyEnabled = false
+            // Play Butik-versionen opdateres kun via Play (krav i Googles regler).
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+            signingConfig = signingConfigs.findByName("upload")
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

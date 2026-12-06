@@ -60,6 +60,7 @@ class MainActivity : Activity() {
 
     /** Viser en download-knap, hvis der findes en nyere version på GitHub. */
     private fun checkForUpdate() {
+        if (!BuildConfig.SELF_UPDATE) return
         UpdateChecker.check(this) { update ->
             if (isFinishing || isDestroyed) return@check
             if (update == null) {
