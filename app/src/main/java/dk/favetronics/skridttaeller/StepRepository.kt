@@ -26,8 +26,7 @@ object StepRepository {
     /** Hvor mange døgn historikken gemmer. */
     private const val HISTORY_DAYS = 365L
 
-    private val danish = Locale.forLanguageTag("da-DK")
-
+    
     fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -108,9 +107,9 @@ object StepRepository {
     /** Skøn: skridt × skridtlængde. */
     fun km(context: Context, steps: Int): Double = steps * strideCm(context) / 100_000.0
 
-    fun formatSteps(steps: Int): String = String.format(danish, "%,d", steps)
+    fun formatSteps(steps: Int): String = String.format(Locale.getDefault(), "%,d", steps)
 
-    fun formatKm(km: Double): String = String.format(danish, "≈ %.2f km", km)
+    fun formatKm(km: Double): String = String.format(Locale.getDefault(), "≈ %.2f km", km)
 
     private fun bootCount(context: Context): Int =
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)

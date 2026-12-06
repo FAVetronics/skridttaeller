@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Skridttæller</string>
+    <string name="widget_label">Skridt i dag</string>
+    <string name="widget_description">Viser dagens skridt og km</string>
+    <string name="widget_small_label">Skridt (lille)</string>
+    <string name="widget_small_description">Logo og dagens skridt</string>
+    <string name="update_available">Ny version klar: hent og installer</string>
+    <string name="coffee_button">Giv en kop kaffe via PayPal</string>
+    <string name="coffee_note">Appen er gratis og uden reklamer. Kan du lide den, kan du give udvikleren en kop kaffe. Du får ikke noget ekstra i appen for det.</string>
+    <string name="backup_title">Sikkerhedskopi</string>
+    <string name="backup_note">Gem historik og skridtlængde i en fil, fx før du skifter telefon eller installerer appen fra Play Butik. Hent filen igen bagefter. Eksisterende tal bevares.</string>
+    <string name="backup_export">Gem til fil</string>
+    <string name="backup_import">Hent fra fil</string>
+    <string name="today">I dag</string>
+    <string name="history">Tidligere døgn</string>
+    <string name="stride_label">Skridtlængde (cm)</string>
+    <string name="save">Gem</string>
+    <string name="km_note">Km er et skøn: skridt × skridtlængde. Mål din egen skridtlængde for et bedre tal.</string>
+    <string name="no_history">Ingen historik endnu.</string>
+    <string name="permission_missing">Appen mangler tilladelse til fysisk aktivitet og kan ikke tælle skridt. Tryk her for at give tilladelse.</string>
+    <string name="no_sensor">Telefonen har ingen skridtsensor, så appen kan ikke tælle.</string>
+    <string name="notif_channel">Skridttælling</string>
+    <string name="notif_title">Tæller skridt</string>
+    <string name="steps_count">%1$s skridt</string>
+    <string name="stride_invalid">Skriv en skridtlængde mellem 30 og 150 cm</string>
+    <string name="stride_saved">Skridtlængde gemt: %1$d cm</string>
+    <string name="backup_saved">Gemt: %1$d døgn</string>
+    <string name="backup_loaded">Hentet: %1$d døgn</string>
+    <string name="backup_error">Fejl: filen kunne ikke læses</string>
+    <string name="backup_wrong_file">Filen er ikke en Skridttæller-sikkerhedskopi</string>
+    <string name="purchase_failed">Købet kunne ikke gennemføres. Prøv igen senere.</string>
+    <string name="purchase_pending">Betalingen afventer. Tak for kaffen, når den går igennem!</string>
+    <string name="purchase_thanks">Tak for kaffen! ☕</string>
+</resources>

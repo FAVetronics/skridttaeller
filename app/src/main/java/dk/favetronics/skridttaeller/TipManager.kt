@@ -80,14 +80,14 @@ class TipManager(
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> purchases?.forEach { handle(it) }
             BillingClient.BillingResponseCode.USER_CANCELED -> Unit
-            else -> message("Købet kunne ikke gennemføres. Prøv igen senere.")
+            else -> message(activity.getString(R.string.purchase_failed))
         }
     }
 
     private fun handle(purchase: Purchase) {
         when (purchase.purchaseState) {
             Purchase.PurchaseState.PURCHASED -> consume(purchase, thank = true)
-            Purchase.PurchaseState.PENDING -> message("Betalingen afventer. Tak for kaffen, når den går igennem!")
+            Purchase.PurchaseState.PENDING -> message(activity.getString(R.string.purchase_pending))
             else -> Unit
         }
     }
@@ -106,7 +106,7 @@ class TipManager(
         val params = ConsumeParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
         client.consumeAsync(params) { result, _ ->
             if (thank && result.responseCode == BillingClient.BillingResponseCode.OK) {
-                message("Tak for kaffen! ☕")
+                message(activity.getString(R.string.purchase_thanks))
             }
         }
     }

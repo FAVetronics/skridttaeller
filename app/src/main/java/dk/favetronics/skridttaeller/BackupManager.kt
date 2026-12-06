@@ -11,6 +11,8 @@ import java.time.LocalDate
  */
 object BackupManager {
 
+    class WrongFileException : Exception()
+
     private const val FORMAT = "skridttaeller-backup"
     private const val VERSION = 1
 
@@ -34,7 +36,7 @@ object BackupManager {
             requireNotNull(input) { "Kunne ikke åbne filen" }.bufferedReader().readText()
         }
         val json = JSONObject(text)
-        require(json.optString("format") == FORMAT) { "Filen er ikke en Skridttæller-backup" }
+        if (json.optString("format") != FORMAT) throw WrongFileException()
         val daysJson = json.getJSONObject("days")
         val days = mutableMapOf<LocalDate, Int>()
         daysJson.keys().forEach { key ->

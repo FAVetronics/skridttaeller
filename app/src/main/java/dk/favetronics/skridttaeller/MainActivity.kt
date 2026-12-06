@@ -26,7 +26,9 @@ class MainActivity : Activity() {
     private lateinit var updateButton: Button
     private var tipManager: TipManager? = null
 
-    private val dayFormat = DateTimeFormatter.ofPattern("EEE d. MMM yyyy", Locale.forLanguageTag("da-DK"))
+    private val dayFormat = DateTimeFormatter.ofPattern(
+        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMMyyyy")
+    )
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> render() }
 
@@ -104,8 +106,8 @@ class MainActivity : Activity() {
         }
         history.forEach { (day, daySteps) ->
             historyList.addView(historyRow(
-                day.format(dayFormat).replaceFirstChar { it.uppercase() },
-                "${StepRepository.formatSteps(daySteps)} skridt",
+                day.format(dayFormat).replaceFirstChar { it.titlecase(Locale.getDefault()) },
+                getString(R.string.steps_count, StepRepository.formatSteps(daySteps)),
                 StepRepository.formatKm(StepRepository.km(this, daySteps))
             ))
         }
@@ -150,12 +152,12 @@ class MainActivity : Activity() {
     private fun saveStride() {
         val cm = strideInput.text.toString().toIntOrNull()
         if (cm == null || cm !in 30..150) {
-            Toast.makeText(this, "Skriv en skridtlængde mellem 30 og 150 cm", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.stride_invalid), Toast.LENGTH_SHORT).show()
             return
         }
         StepRepository.setStrideCm(this, cm)
         StepWidgetProvider.updateAll(this)
-        Toast.makeText(this, "Skridtlængde gemt: $cm cm", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.stride_saved, cm), Toast.LENGTH_SHORT).show()
     }
 
     /** "Giv en kop kaffe": åbner PayPal i browseren. Skjules, hvis der ikke er sat et link. */
@@ -223,18 +225,18 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK || uri == null) return
         val text = try {
             when (requestCode) {
-                REQUEST_EXPORT -> "Gemt: ${BackupManager.export(this, uri)} døgn"
+                REQUEST_EXPORT -> getString(R.string.backup_saved, BackupManager.export(this, uri))
                 REQUEST_IMPORT -> {
                     val count = BackupManager.import(this, uri)
                     strideInput.setText(StepRepository.strideCm(this).toString())
                     StepWidgetProvider.updateAll(this)
                     render()
-                    "Hentet: $count døgn"
+                    getString(R.string.backup_loaded, count)
                 }
                 else -> return
             }
         } catch (e: Exception) {
-            "Fejl: ${e.message ?: "filen kunne ikke læses"}"
+            if (e is BackupManager.WrongFileException) getString(R.string.backup_wrong_file) else getString(R.string.backup_error)
         }
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
     }

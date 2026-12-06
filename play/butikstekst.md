@@ -14,10 +14,35 @@ Skridttæller tæller dine skridt hele dagen, også når appen er lukket, og vis
 • Bruger telefonens indbyggede skridtsensor, så batteriforbruget er meget lavt
 • Km beregnes ud fra din egen skridtlængde, som du kan justere
 • Ingen reklamer, ingen konto, ingen dataindsamling: alt bliver på din telefon
+• Sikkerhedskopi af historikken til en fil, så du kan tage den med til en ny telefon
 
 Appen er gratis. Kan du lide den, kan du give udvikleren en kop kaffe, men du får intet ekstra for det, og alt virker uden.
 
 Bemærk: Kræver en telefon med skridtsensor (det har de fleste nyere Android-telefoner).
+
+---
+
+# Store listing (English) – tilføj under Store listing › Manage translations › English (en-US)
+
+**App name (max 30):**
+Step Counter – steps and km
+
+**Short description (max 80):**
+Simple step counter with widgets. Counts in the background. No ads, no account.
+
+**Full description:**
+Step Counter counts your steps all day, even when the app is closed, and shows them right on your home screen.
+
+• Today's steps and km in the app, in a notification and in two widgets (1×1 and 2×1)
+• History of previous days, up to one year back
+• Uses your phone's built-in step sensor, so battery use is very low
+• Km is calculated from your own stride length, which you can adjust
+• No ads, no account, no data collection: everything stays on your phone
+• Back up your history to a file and restore it on a new phone
+
+The app is free. If you like it, you can buy the developer a coffee, but you get nothing extra for it and everything works without it.
+
+Note: Requires a phone with a step sensor (most newer Android phones have one).
 
 ---
 

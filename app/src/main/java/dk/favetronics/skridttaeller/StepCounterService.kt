@@ -104,7 +104,7 @@ class StepCounterService : Service(), SensorEventListener {
 
     private fun buildNotification(): Notification {
         val steps = StepRepository.todaySteps(this)
-        val text = "${StepRepository.formatSteps(steps)} skridt  ·  " +
+        val text = getString(R.string.steps_count, StepRepository.formatSteps(steps)) + "  ·  " +
             StepRepository.formatKm(StepRepository.km(this, steps))
         val openApp = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
