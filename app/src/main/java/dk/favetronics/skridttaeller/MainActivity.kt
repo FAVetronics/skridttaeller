@@ -96,6 +96,17 @@ class MainActivity : Activity() {
         historyChart.setData(StepRepository.allDays(this), StepRepository.strideCm(this))
     }
 
+    /** Tryk uden for grafen skjuler aflæsningen. */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && ::historyChart.isInitialized) {
+            val r = android.graphics.Rect()
+            if (!historyChart.getGlobalVisibleRect(r) || !r.contains(ev.rawX.toInt(), ev.rawY.toInt())) {
+                historyChart.clearSelection()
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     private fun renderWarning() {
         when {
             !Permissions.hasStepSensor(this) -> {

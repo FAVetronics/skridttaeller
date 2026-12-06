@@ -47,10 +47,20 @@ class StepBarChart @JvmOverloads constructor(
     private val tipText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textSize = 13 * scaled }
     private val tipBold = Paint(tipText).apply { isFakeBoldText = true }
 
-    private val tipDate = DateTimeFormatter.ofPattern(
-        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMMyyyy")
+    /** Dato kun med tal og uden årstal, fx 4.12 (dansk) eller 12/4 (amerikansk). */
+    private val shortDate = DateTimeFormatter.ofPattern(
+        android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "dM")
     )
-    private val monthFmt = DateTimeFormatter.ofPattern("MMM", Locale.getDefault())
+
+    private val hideTooltip = Runnable { clearSelection() }
+
+    fun clearSelection() {
+        removeCallbacks(hideTooltip)
+        if (selected != null) {
+            selected = null
+            invalidate()
+        }
+    }
 
     private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
@@ -84,7 +94,7 @@ class StepBarChart @JvmOverloads constructor(
     // Geometri
     private val leftAxis get() = 40 * density
     private val bottomAxis get() = 22 * density
-    private val topPad get() = 8 * density
+    private val topPad get() = 20 * density
     private fun plotRight() = width - 4 * density
     private fun slot() = (plotRight() - leftAxis) / visibleDays
 
@@ -100,14 +110,18 @@ class StepBarChart @JvmOverloads constructor(
         scaleDetector.onTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                removeCallbacks(hideTooltip)
                 parent?.requestDisallowInterceptTouchEvent(true)
                 selected = indexAt(event.x); invalidate()
             }
             MotionEvent.ACTION_MOVE -> if (!scaleDetector.isInProgress && event.pointerCount == 1) {
                 selected = indexAt(event.x); invalidate()
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 parent?.requestDisallowInterceptTouchEvent(false)
+                // Aflæsningen forsvinder af sig selv efter 3 sekunder.
+                if (selected != null) postDelayed(hideTooltip, 3_000)
+            }
         }
         return true
     }
@@ -126,7 +140,7 @@ class StepBarChart @JvmOverloads constructor(
             val v = maxY * k / 2
             val y = bottom - plotH * k / 2
             canvas.drawLine(leftAxis, y, plotRight(), y, gridPaint)
-            canvas.drawText(shortNumber(v), 2 * density, y - 2 * density, labelPaint)
+            canvas.drawText(shortNumber(v), 2 * density, y - 4 * density, labelPaint)
         }
 
         // Søjler fra højre (i dag) mod venstre
@@ -145,21 +159,24 @@ class StepBarChart @JvmOverloads constructor(
                 else -> barPaint
             }
             canvas.drawRect(max(left + gap / 2, leftAxis), bottom - h, right - gap / 2, bottom, paint)
+            if (i == selected) selectedTop = bottom - h
 
             if (pos % labelEvery == 0) {
-                val label = if (day.dayOfMonth == 1 || labelEvery > 20) day.format(monthFmt) else day.dayOfMonth.toString()
+                val label = if (day.dayOfMonth == 1 || labelEvery > 20) day.format(shortDate) else day.dayOfMonth.toString()
                 val tw = labelPaint.measureText(label)
                 val cx = (left + right) / 2
                 if (cx - tw / 2 >= leftAxis) canvas.drawText(label, cx - tw / 2, height - 6 * density, labelPaint)
             }
         }
 
-        selected?.let { drawTooltip(canvas, it, slot, bottom) }
+        selected?.let { drawTooltip(canvas, it, slot, selectedTop) }
     }
 
-    private fun drawTooltip(canvas: Canvas, i: Int, slot: Float, bottom: Float) {
+    private var selectedTop = 0f
+
+    private fun drawTooltip(canvas: Canvas, i: Int, slot: Float, barTop: Float) {
         val (day, steps) = days[i]
-        val line1 = day.format(tipDate).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        val line1 = day.format(shortDate)
         val line2 = context.getString(R.string.steps_count, StepRepository.formatSteps(steps)) +
             "   " + StepRepository.formatKm(steps * strideCm / 100_000.0)
         val pad = 8 * density
@@ -168,7 +185,7 @@ class StepBarChart @JvmOverloads constructor(
         val cx = plotRight() - (days.lastIndex - i) * slot - slot / 2
         val left = (cx - w / 2).coerceIn(leftAxis, plotRight() - w)
         val rect = RectF(left, topPad, left + w, topPad + h)
-        canvas.drawLine(cx, rect.bottom, cx, bottom, gridPaint)
+        if (barTop > rect.bottom) canvas.drawLine(cx, rect.bottom, cx, barTop, gridPaint)
         canvas.drawRoundRect(rect, 6 * density, 6 * density, tipBg)
         canvas.drawText(line1, left + pad, rect.top + pad + tipText.textSize * 0.9f, tipText)
         canvas.drawText(line2, left + pad, rect.bottom - pad - tipBold.textSize * 0.15f, tipBold)
