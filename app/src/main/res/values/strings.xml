@@ -8,6 +8,10 @@
     <string name="update_available">Ny version klar: hent og installer</string>
     <string name="coffee_button">Giv en kop kaffe via PayPal</string>
     <string name="coffee_note">Appen er gratis og uden reklamer. Kan du lide den, kan du give udvikleren en kop kaffe. Du får ikke noget ekstra i appen for det.</string>
+    <string name="backup_title">Sikkerhedskopi</string>
+    <string name="backup_note">Gem historik og skridtlængde i en fil, fx før du skifter telefon eller installerer appen fra Play Butik. Hent filen igen bagefter. Eksisterende tal bevares.</string>
+    <string name="backup_export">Gem til fil</string>
+    <string name="backup_import">Hent fra fil</string>
     <string name="today">I dag</string>
     <string name="history">Tidligere døgn</string>
     <string name="stride_label">Skridtlængde (cm)</string>

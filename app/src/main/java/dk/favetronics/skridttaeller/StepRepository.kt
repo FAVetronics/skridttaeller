@@ -77,6 +77,28 @@ object StepRepository {
             .sortedByDescending { it.first }
     }
 
+    /** Alle gemte døgn inkl. i dag. */
+    fun allDays(context: Context): Map<LocalDate, Int> =
+        prefs(context).all
+            .filterKeys { it.startsWith(DAY_PREFIX) }
+            .mapNotNull { (key, value) ->
+                val day = runCatching { LocalDate.parse(key.removePrefix(DAY_PREFIX)) }.getOrNull()
+                if (day == null || value !is Int) null else day to value
+            }
+            .toMap()
+
+    /** Fletter importerede døgn ind; det højeste tal pr. døgn vinder, så intet går tabt. */
+    @Synchronized
+    fun mergeDays(context: Context, days: Map<LocalDate, Int>) {
+        val prefs = prefs(context)
+        val editor = prefs.edit()
+        days.forEach { (day, steps) ->
+            val key = DAY_PREFIX + day
+            if (steps > prefs.getInt(key, 0)) editor.putInt(key, steps)
+        }
+        editor.apply()
+    }
+
     fun strideCm(context: Context): Int = prefs(context).getInt(KEY_STRIDE_CM, DEFAULT_STRIDE_CM)
 
     fun setStrideCm(context: Context, cm: Int) {

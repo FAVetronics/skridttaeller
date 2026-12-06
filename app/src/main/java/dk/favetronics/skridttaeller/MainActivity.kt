@@ -45,6 +45,8 @@ class MainActivity : Activity() {
         updateButton = findViewById(R.id.update_button)
         setupGoogleTips()
         setupCoffeeButton()
+        findViewById<Button>(R.id.backup_export).setOnClickListener { startExport() }
+        findViewById<Button>(R.id.backup_import).setOnClickListener { startImport() }
 
         val missing = Permissions.missingRuntimePermissions(this)
         if (missing.isNotEmpty()) requestPermissions(missing, REQUEST_PERMISSIONS)
@@ -197,12 +199,54 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun startExport() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, "skridttaeller-${java.time.LocalDate.now()}.json")
+        }
+        startActivityForResult(intent, REQUEST_EXPORT)
+    }
+
+    private fun startImport() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        startActivityForResult(intent, REQUEST_IMPORT)
+    }
+
+    @Deprecated("Activity-API; fint til en simpel app uden AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        val text = try {
+            when (requestCode) {
+                REQUEST_EXPORT -> "Gemt: ${BackupManager.export(this, uri)} døgn"
+                REQUEST_IMPORT -> {
+                    val count = BackupManager.import(this, uri)
+                    strideInput.setText(StepRepository.strideCm(this).toString())
+                    StepWidgetProvider.updateAll(this)
+                    render()
+                    "Hentet: $count døgn"
+                }
+                else -> return
+            }
+        } catch (e: Exception) {
+            "Fejl: ${e.message ?: "filen kunne ikke læses"}"
+        }
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    }
+
     private fun openAppSettings() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
     companion object {
         private const val REQUEST_PERMISSIONS = 1
+        private const val REQUEST_EXPORT = 2
+        private const val REQUEST_IMPORT = 3
 
         /** PayPal.me-link til "Giv en kop kaffe". Tom = knappen vises ikke. */
         private const val DONATION_URL = "https://www.paypal.me/FAVetronics"
