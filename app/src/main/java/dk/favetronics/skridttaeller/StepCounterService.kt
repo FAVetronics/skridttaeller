@@ -72,7 +72,7 @@ class StepCounterService : Service(), SensorEventListener {
 
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type != Sensor.TYPE_STEP_COUNTER) return
-        StepRepository.onSensorValue(this, event.values[0])
+        StepRepository.onSensorValue(this, event.values[0], event.timestamp / 1_000_000)
         refreshUi(force = false)
     }
 
